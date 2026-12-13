@@ -38,7 +38,7 @@
 
 ## 配置
 
-首次部署时，运行 `public-eye init` (脚本会自动调用),会把 `config.example.yaml` 复制为 `config.yaml`,已存在则跳过 (也可手动复制)。然后编辑 `config.yaml`,**必须填写**:
+首次部署时，运行 `public-eye init`（脚本会自动调用）会把 `config.example.yaml` 复制为 `config.yaml`，已存在则跳过（也可手动复制）。然后编辑 `config.yaml`，**必须填写**：
 
 ```yaml
 llm:
