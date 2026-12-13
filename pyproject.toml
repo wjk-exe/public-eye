@@ -1,0 +1,31 @@
+[project]
+name = "public-eye"
+version = "0.1.0"
+description = "A local MCP vision service: image, video and document understanding via any OpenAI-compatible multimodal model."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "mcp>=1.0.0,<2",
+    "openai>=1.30.0",
+    "Pillow>=10.0.0",
+    "pyyaml>=6.0",
+    "imageio-ffmpeg>=0.5.0",
+    "pymupdf>=1.24.0,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+public-eye = "vision_mcp.__main__:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["vision_mcp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

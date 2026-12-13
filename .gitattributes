@@ -1,0 +1,5 @@
+# 统一行尾，避免在不同 core.autocrlf 设置下被破坏：
+# - shell 脚本必须是 LF，否则 Linux/macOS 上会报 bad interpreter
+# - 批处理必须是 CRLF，否则 cmd 解析含中文的 bat 时会错位
+*.sh  text eol=lf
+*.bat text eol=crlf

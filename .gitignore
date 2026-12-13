@@ -1,0 +1,9 @@
+.venv/
+.public-eye/
+config.yaml
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+build/
+*.egg-info/

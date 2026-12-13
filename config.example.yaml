@@ -1,0 +1,57 @@
+# public-eye 配置示例
+# 用法：复制本文件为 config.yaml，填写 llm.backends 下的
+#       base_url / api_key / model 三个必填项。
+# config.yaml 已被 .gitignore 排除，不会上传。
+
+llm:
+  # 当前使用的后端，对应 backends 下的某个 key
+  active: local
+
+  backends:
+    # 必填：base_url / api_key / model
+    local:
+      base_url: ""     # 例如 http://127.0.0.1:11434/v1（本地 Ollama）
+      api_key: ""      # 例如 ollama
+      model: ""        # 例如 qwen3-vl:latest
+      temperature: 0
+      timeout: 120
+
+    # 可在此追加更多后端，例如：
+    # lmstudio:
+    #   base_url: "http://127.0.0.1:1234/v1"
+    #   api_key: "local"
+    #   model: "your-vision-model"
+    #
+    # cloud:
+    #   base_url: "https://your-endpoint/v1"
+    #   api_key: "your-api-key"
+    #   model: "your-vision-model"
+
+server:
+  host: 127.0.0.1
+  port: 8765
+  mcp_path: /mcp
+
+paths:
+  temp_dir: ".public-eye/temp"
+  log_dir: ".public-eye/logs"
+  data_dir: ".public-eye/data"
+  ffmpeg_exe: null
+
+image:
+  max_size_mb: 20
+  max_edge: 1536
+  url_timeout: 15
+
+video:
+  strategy: scene
+  max_frames: 16
+  hard_max_frames: 300
+
+document:
+  soffice_exe: null
+  max_pages: 20
+  dpi: 150
+
+security:
+  allow_private_network: false
