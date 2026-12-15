@@ -61,7 +61,7 @@ if errorlevel 1 (
 )
 
 rem 4. 清理上次被中断的构建残留，然后安装依赖
-rem    使用 pip 默认的构建隔离；镜像源等完全继承系统 pip 配置，不在此处写死
+rem    使用 pip 默认的构建隔离；镜像源等完全继承系统 pip 配置
 echo [public-eye] [4/6] 清理构建残留并安装依赖 ...
 for /d %%D in (pip-build-env-* pip-build-tracker-* pip-download-* pip-install-* pip-unpack-* pip-metadata-* pip-modern-metadata-* pip-ephem-wheel-cache-* pip-wheel-* pip-req-build-*) do (
     if exist "%%D" (
