@@ -25,7 +25,13 @@ def _ffmpeg_exe(cfg: Config) -> str:
 
 def probe_duration(ffmpeg: str, path: str) -> float:
     """从 ffmpeg -i 的 stderr 中解析视频时长（秒）。"""
-    proc = subprocess.run([ffmpeg, "-i", path], capture_output=True, text=True)
+    proc = subprocess.run(
+        [ffmpeg, "-i", path],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
     match = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", proc.stderr)
     if not match:
         raise VisionError("unsupported_format", "无法读取视频时长（可能不是有效视频文件）")
@@ -71,21 +77,31 @@ def extract_frames(
 
     with tempfile.TemporaryDirectory(dir=tmp_root) as tmpdir:
         pattern = str(Path(tmpdir) / "frame_%04d.png")
-        cmd = [
-            ffmpeg,
-            "-y",
-            "-i",
-            str(p),
-            "-vf",
-            vf,
-            "-vsync",
-            "vfr",
-            "-frames:v",
-            str(target),
-            pattern,
-        ]
-        proc = subprocess.run(cmd, capture_output=True, text=True)
-        files = sorted(Path(tmpdir).glob("frame_*.png"))
+
+        def run_filter(filter_expr: str) -> tuple[subprocess.CompletedProcess, list[Path]]:
+            command = [
+                ffmpeg,
+                "-y",
+                "-i",
+                str(p),
+                "-vf",
+                filter_expr,
+                "-fps_mode",
+                "vfr",
+                "-frames:v",
+                str(target),
+                pattern,
+            ]
+            proc = subprocess.run(
+                command, capture_output=True, text=True, encoding="utf-8", errors="replace"
+            )
+            return proc, sorted(Path(tmpdir).glob("frame_*.png"))
+
+        proc, files = run_filter(vf)
+        if not files and strategy == "scene":
+            # 画面几乎无变化时 scene 检测可能一帧都抽不到，退回均匀抽帧
+            vf = _build_filter("uniform", duration, target, cfg.image.max_edge)
+            proc, files = run_filter(vf)
         if not files:
             raise VisionError(
                 "unsupported_format",
