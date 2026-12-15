@@ -26,6 +26,14 @@ llm:
     #   base_url: "https://your-endpoint/v1"
     #   api_key: "your-api-key"
     #   model: "your-vision-model"
+    #
+    # 可选：Ollama 原生接口（默认走 OpenAI 兼容接口）
+    # local-native:
+    #   base_url: "http://127.0.0.1:11434"
+    #   api_key: "ollama"
+    #   model: "qwen3-vl:4b"
+    #   api_style: "ollama"
+    #   num_ctx: 32768
 
 server:
   host: 127.0.0.1
@@ -44,9 +52,69 @@ image:
   url_timeout: 15
 
 video:
+  # 当前 MCP 工具默认参数为 scene，会覆盖此配置；要用 smart/index 请在调用时显式传 strategy
   strategy: scene
   max_frames: 16
   hard_max_frames: 300
+  probe_timeout: 15           # ffmpeg -i 探测超时（秒）
+  frame_timeout: 30           # 单帧按需提取超时（秒）
+  extract_timeout: 600        # 旧 scene/uniform/all 抽帧总超时（秒）
+  # 索引与候选关键帧（index / smart 共用，全部可选，缺省如下）
+  index:
+    max_gap_seconds: 1.0      # 任意连续被丢弃区间不超过该值（按时间桶至少保留一帧）
+    diff_scale: 64            # 扫描灰度帧宽度（高度按 16:9 规则定）
+    dynamic_fps: 2.0          # 变化段内保帧密度（帧/秒）
+    diff_threshold: null      # null=自动（median + diff_mad_k × MAD）
+    diff_mad_k: 4.0
+    candidate_budget: 0       # 0=不设上限；>0 时超限只告警、不删除基线覆盖与场景边界
+    scan_timeout: 1200        # 全帧扫描总超时（秒）；0 或 null = 不限制
+  # smart 模式参数（全部可选，缺省如下）
+  smart:
+    batch_frames: 8           # 每批送入模型的最大帧数
+    budget_frames: 16         # 本轮最多分析帧数（vision_video 的 frames 参数可覆盖）
+    frame_edge: 1024          # 分析帧长边（按需提取并缓存到 frames/）
+    max_output_tokens: 512    # 分组观察/兼容汇总的每次输出上限；null 或 0 = 不限制（最高，受模型上下文限制）。
+                              # 思考型模型（如 qwen3-vl）建议直接设为 null；设为数字时若输出被截断
+                              # （finish_reason=length）会自动翻倍重试（最多到 32768）并显式提示
+    think: null               # 分组观察/兼容汇总的思考开关；null=不发送；false=尝试关闭 thinking。
+                              # 注意 Ollama 0.40.x 的 OpenAI 兼容端点会忽略该参数（仍产生思考内容），
+                              # 代码会检测到后记录并安全跳过，不会让请求失败
+    range_dense_fps: 4.0      # 指定 start_sec/end_sec 时，区间候选过稀则按此密度补帧
+    # 按视频时长与模型上下文推导本轮帧预算（frames 显式给定时不生效）
+    auto_budget: true
+    auto_fps: 2.0             # 自动预算 = 时长 × auto_fps，再受 budget_frames 上限约束
+    min_frames: 1
+    context_tokens: 32768     # 仅用于预算估算，不是 Ollama 实际 num_ctx
+    output_reserve_tokens: 4096
+    tokens_per_frame: 0       # 0=按 frame_edge 估算（像素数/1024，下限 1024）
+    # 近重复分析帧去重（只影响本轮送模型的帧，索引/候选不删除）
+    dedup: true
+    dedup_hamming: 0          # dHash 汉明距离阈值
+    dedup_color_delta: 2      # 平均 RGB 差阈值
+    # 文本记忆：用历史分析卡片 + ASR 段做本地 TF-IDF 检索（零模型调用）
+    memory:
+      enabled: true
+      top_k: 3
+      min_score: 0.08
+      dense_fps: 4.0          # 命中时间段内的局部补帧密度（不改索引）
+      focus: true             # 命中段优先占用预算并加密
+      focus_ratio: 0.5
+      context_chars: 600      # 兼容汇总模式注入 prompt 的历史记忆上限；证据模式在返回证据中展示
+  # 可选本地 OCR 通道（外部 tesseract 可执行文件；未安装自动跳过）
+  ocr:
+    enabled: true
+    exe: null                 # null=自动探测 PATH 中的 tesseract
+    lang: null                # 例如 chi_sim+eng；null 用 tesseract 默认语言
+    timeout: 20
+    max_chars: 600
+  # 可选本地 ASR 通道（whisper.cpp 的 whisper-cli + ggml 模型；未配置/未安装自动跳过）
+  asr:
+    enabled: true
+    exe: null                 # null=自动探测 PATH 中的 whisper-cli
+    model: null               # whisper.cpp ggml 模型路径，例如 C:/models/ggml-base.bin
+    language: null            # null=自动检测；例如 zh
+    timeout: 600
+    max_chars: 1200
 
 document:
   soffice_exe: null

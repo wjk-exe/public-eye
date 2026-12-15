@@ -29,13 +29,24 @@ def run_checks(cfg) -> list[tuple[str, bool, str]]:
 
     # 端点可达 + 模型列表
     try:
+        base = cfg.backend.base_url.rstrip("/")
+        if getattr(cfg.backend, "api_style", "openai") == "ollama":
+            if base.endswith("/v1"):
+                base = base[:-3]
+            url = base + "/api/tags"
+        else:
+            url = base + "/models"
         resp = httpx.get(
-            cfg.backend.base_url.rstrip("/") + "/models",
+            url,
             headers={"Authorization": f"Bearer {cfg.backend.api_key}"},
             timeout=10,
         )
         if resp.status_code == 200:
-            models = [m.get("id") for m in resp.json().get("data", [])]
+            data = resp.json()
+            if getattr(cfg.backend, "api_style", "openai") == "ollama":
+                models = [m.get("name") for m in data.get("models", [])]
+            else:
+                models = [m.get("id") for m in data.get("data", [])]
             checks.append(("端点可达", True, f"共 {len(models)} 个模型"))
             exists = cfg.backend.model in models
             checks.append(

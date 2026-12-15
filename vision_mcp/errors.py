@@ -21,6 +21,10 @@ ERROR_CODES = frozenset(
         "timeout",
         "document_convert_failed",
         "soffice_unavailable",
+        "video_scan_failed",
+        "video_analysis_failed",
+        "invalid_argument",
+        "model_output_truncated",
     }
 )
 

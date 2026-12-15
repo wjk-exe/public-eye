@@ -4,6 +4,10 @@ config.yaml
 __pycache__/
 *.pyc
 .pytest_cache/
+.pytest-tmp/
 dist/
 build/
 *.egg-info/
+# 本地测试素材与临时需求文档
+*.mp4
+方案.txt
