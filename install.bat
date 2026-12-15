@@ -1,8 +1,17 @@
 @echo off
+if defined PUBLIC_EYE_UTF8 goto :main
 setlocal
+chcp 65001 >nul
+set "PUBLIC_EYE_UTF8=1"
+call "%~f0" %*
+exit /b %errorlevel%
+
+:main
+setlocal
+set "PYTHONUTF8=1"
 cd /d "%~dp0"
 
-rem 1. ÕÒ¿ÉÓÃµÄ Python 3.10+£¨Êµ¼ÊÖ´ĞĞÅĞ¶Ï£¬ÅÅ³ı Store Õ¼Î»³ÌĞò£©
+rem 1. æ‰¾å¯ç”¨çš„ Python 3.10+ï¼ˆå®é™…æ‰§è¡Œåˆ¤æ–­ï¼Œæ’é™¤ Store å ä½ç¨‹åºï¼‰
 set "PY="
 python -c "import sys;sys.exit(0 if sys.version_info>=(3,10) else 1)" >nul 2>nul
 if not errorlevel 1 set "PY=python"
@@ -11,35 +20,35 @@ if not defined PY (
     if not errorlevel 1 set "PY=py -3"
 )
 if not defined PY (
-    echo [´íÎó] Î´ÕÒµ½ Python 3.10+¡£Çë°²×°ºó¹´Ñ¡ "Add python.exe to PATH"£º
+    echo [é”™è¯¯] æœªæ‰¾åˆ° Python 3.10+ã€‚è¯·å®‰è£…åå‹¾é€‰ "Add python.exe to PATH"ï¼š
     echo        https://www.python.org/downloads/
     pause
     exit /b 1
 )
 
-rem 2. ´´½¨ĞéÄâ»·¾³
+rem 2. åˆ›å»ºè™šæ‹Ÿç¯å¢ƒ
 if not exist ".venv\Scripts\python.exe" (
-    echo [public-eye] ´´½¨ĞéÄâ»·¾³ .venv ...
+    echo [public-eye] åˆ›å»ºè™šæ‹Ÿç¯å¢ƒ .venv ...
     %PY% -m venv .venv
     if errorlevel 1 (
-        echo [´íÎó] ´´½¨ĞéÄâ»·¾³Ê§°Ü¡£
+        echo [é”™è¯¯] åˆ›å»ºè™šæ‹Ÿç¯å¢ƒå¤±è´¥ã€‚
         pause
         exit /b 1
     )
 )
 
-rem 3. È·±£ venv ÄÚÓĞ pip£¨²¿·Ö»·¾³´´½¨ºóÈ± pip£¬ÏÈĞŞÔÙÖØ½¨£©
+rem 3. ç¡®ä¿ venv å†…æœ‰ pipï¼ˆéƒ¨åˆ†ç¯å¢ƒåˆ›å»ºåç¼º pipï¼Œå…ˆä¿®å†é‡å»ºï¼‰
 ".venv\Scripts\python.exe" -m pip --version >nul 2>nul
 if errorlevel 1 (
-    echo [public-eye] ĞéÄâ»·¾³È±ÉÙ pip£¬³¢ÊÔĞŞ¸´ ...
+    echo [public-eye] è™šæ‹Ÿç¯å¢ƒç¼ºå°‘ pipï¼Œå°è¯•ä¿®å¤ ...
     ".venv\Scripts\python.exe" -m ensurepip --upgrade >nul 2>nul
     ".venv\Scripts\python.exe" -m pip --version >nul 2>nul
     if errorlevel 1 (
-        echo [public-eye] ĞŞ¸´ÎŞĞ§£¬ÖØ½¨ĞéÄâ»·¾³ ...
+        echo [public-eye] ä¿®å¤æ— æ•ˆï¼Œé‡å»ºè™šæ‹Ÿç¯å¢ƒ ...
         rmdir /s /q ".venv"
         %PY% -m venv .venv
         if errorlevel 1 (
-            echo [´íÎó] ÖØ½¨ĞéÄâ»·¾³Ê§°Ü¡£
+            echo [é”™è¯¯] é‡å»ºè™šæ‹Ÿç¯å¢ƒå¤±è´¥ã€‚
             pause
             exit /b 1
         )
@@ -47,32 +56,32 @@ if errorlevel 1 (
     )
 )
 
-rem 4. °²×°ÒÀÀµ£¨ÒÀÀµÇåµ¥Î¨Ò»À´Ô´ÊÇ pyproject.toml£©
-echo [public-eye] °²×°ÒÀÀµ ...
+rem 4. å®‰è£…ä¾èµ–ï¼ˆä¾èµ–æ¸…å•å”¯ä¸€æ¥æºæ˜¯ pyproject.tomlï¼‰
+echo [public-eye] å®‰è£…ä¾èµ– ...
 ".venv\Scripts\python.exe" -m pip install -e ".[dev]"
 if errorlevel 1 (
-    echo [´íÎó] ÒÀÀµ°²×°Ê§°Ü¡£
+    echo [é”™è¯¯] ä¾èµ–å®‰è£…å¤±è´¥ã€‚
     pause
     exit /b 1
 )
 
-rem 5. ³õÊ¼»¯ÅäÖÃÓëÔËĞĞÊ±Ä¿Â¼£¨Ó¦ÓÃ×Ô¼º¸ºÔğ£©
+rem 5. åˆå§‹åŒ–é…ç½®ä¸è¿è¡Œæ—¶ç›®å½•ï¼ˆåº”ç”¨è‡ªå·±è´Ÿè´£ï¼‰
 ".venv\Scripts\python.exe" -m vision_mcp init
 if errorlevel 1 (
-    echo [´íÎó] ³õÊ¼»¯Ê§°Ü¡£
+    echo [é”™è¯¯] åˆå§‹åŒ–å¤±è´¥ã€‚
     pause
     exit /b 1
 )
 
-rem 6. ×Ô¼ì£ºÉĞÎ´ÌîĞ´ config.yaml Ê±±ØÈ»²»Í¨¹ı£¬Ö»ÌáÊ¾²»×è¶Ï
+rem 6. è‡ªæ£€ï¼šå°šæœªå¡«å†™ config.yaml æ—¶å¿…ç„¶ä¸é€šè¿‡ï¼Œåªæç¤ºä¸é˜»æ–­
 echo.
-echo [public-eye] ÔËĞĞ×Ô¼ì ...
+echo [public-eye] è¿è¡Œè‡ªæ£€ ...
 ".venv\Scripts\python.exe" -m vision_mcp selfcheck
 if errorlevel 1 (
     echo.
-    echo [¾¯¸æ] ×Ô¼ìÎ´Í¨¹ı£ºÉĞÎ´ÌîĞ´ config.yaml ÊôÕı³££¬ÌîĞ´ºóÖØĞÂÔËĞĞ¼´¿É¡£
+    echo [è­¦å‘Š] è‡ªæ£€æœªé€šè¿‡ï¼šå°šæœªå¡«å†™ config.yaml å±æ­£å¸¸ï¼Œå¡«å†™åé‡æ–°è¿è¡Œå³å¯ã€‚
 )
 
 echo.
-echo °²×°Íê³É¡£ÌîĞ´ config.yaml ºóÔËĞĞ run.bat Æô¶¯·şÎñ¡£
+echo å®‰è£…å®Œæˆã€‚å¡«å†™ config.yaml åè¿è¡Œ run.bat å¯åŠ¨æœåŠ¡ã€‚
 pause
