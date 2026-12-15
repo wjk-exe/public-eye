@@ -1,11 +1,9 @@
 @echo off
-chcp 65001 >nul
 setlocal
-set "PYTHONUTF8=1"
 cd /d "%~dp0"
 
 if not exist ".venv\Scripts\python.exe" (
-    echo æœªæ‰¾åˆ° .venvï¼Œè¯·å…ˆè¿è¡Œ install.bat
+    echo Î´ÕÒµ½ .venv£¬ÇëÏÈÔËĞĞ install.bat
     pause
     exit /b 1
 )
